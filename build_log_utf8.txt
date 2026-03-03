@@ -1,0 +1,22 @@
+﻿[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 1048 modules transformed.
+vite.cmd : [31mΓ£ù[39m Build failed in 2.71s
+At line:1 char:1
++ & .\node_modules\.bin\vite.cmd build > build_log.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mΓ£ù[39m Build failed in 2.71s:String) [], RemoteE 
+   xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31merror during build:
+[31mCould not resolve "./firebase" from "src/services/db.js"[31m
+file: [36mC:/Users/gehad/Desktop/AntiGrav Projs/Valin/src/services/db.js[31m
+    at getRollupError (file:///C:/Users/gehad/Desktop/AntiGrav%20Projs/Valin/node_modules/rollup/dist
+/es/shared/parseAst.js:402:41)
+    at error (file:///C:/Users/gehad/Desktop/AntiGrav%20Projs/Valin/node_modules/rollup/dist/es/share
+d/parseAst.js:398:42)
+    at ModuleLoader.handleInvalidResolvedId (file:///C:/Users/gehad/Desktop/AntiGrav%20Projs/Valin/no
+de_modules/rollup/dist/es/shared/node-entry.js:21687:24)
+    at file:///C:/Users/gehad/Desktop/AntiGrav%20Projs/Valin/node_modules/rollup/dist/es/shared/node-
+entry.js:21647:26[39m

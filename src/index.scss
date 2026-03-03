@@ -1,0 +1,923 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+
+// ======================================
+// SKOTE DESIGN SYSTEM — VARIABLES
+// ======================================
+$font-family: 'Tajawal', sans-serif;
+$header-height: 70px;
+$sidebar-width: 250px;
+$collapsed-sidebar-width: 70px;
+
+// Colors
+$primary: #556ee6;
+$primary-dark: #485ec4;
+$success: #34c38f;
+$warning: #f1b44c;
+$danger: #f46a6a;
+$info: #50a5f1;
+$dark: #343a40;
+
+// Backgrounds
+$body-bg: #f8f8fb;
+$sidebar-bg: #2a3042;
+$sidebar-dark: #222736;
+$header-bg: #ffffff;
+
+// Text Colors
+$text-primary: #495057;
+$text-muted: #74788d;
+$text-light: #a6b0cf;
+$sidebar-text: #a6b0cf;
+$sidebar-text-active: #ffffff;
+
+// Shadows
+$shadow-sm: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+$shadow-card: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+$shadow-hover: 0 0.5rem 1rem rgba(18, 38, 63, 0.08);
+
+// ======================================
+// GLOBAL RESET & BASE
+// ======================================
+body {
+    font-family: $font-family;
+    background-color: $body-bg;
+    text-align: right;
+    direction: rtl;
+    margin: 0;
+    overflow-x: hidden;
+    color: $text-primary;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+a {
+    text-decoration: none;
+}
+
+// ======================================
+// LAYOUT STRUCTURE
+// ======================================
+#layout-wrapper {
+    display: flex;
+    width: 100%;
+}
+
+// ======================================
+// HEADER (Top Bar)
+// ======================================
+#page-topbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1002;
+    background-color: $header-bg;
+    box-shadow: $shadow-sm;
+    height: $header-height;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.navbar-header {
+    .header-item {
+        color: $text-primary;
+        border: none;
+        background: none;
+        font-size: 16px;
+
+        &:hover {
+            color: $primary;
+        }
+    }
+}
+
+// User dropdown
+.header-profile-user {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: lighten($primary, 28%);
+    color: $primary;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+// ======================================
+// SIDEBAR — DARK THEME
+// ======================================
+.vertical-menu {
+    width: $sidebar-width;
+    z-index: 1001;
+    background: $sidebar-bg;
+    bottom: 0;
+    margin-top: 0;
+    position: fixed;
+    top: 0;
+    right: 0;
+    transition: all 0.2s;
+    box-shadow: none;
+}
+
+// Sidebar Brand / Logo
+.navbar-brand-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $header-height;
+    background: $sidebar-dark;
+    padding: 0 1.5rem;
+
+    .logo-text {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .logo-sm {
+        display: none;
+    }
+}
+
+// User info in sidebar
+.sidebar-user {
+    text-align: center;
+    padding: 20px 15px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    .sidebar-user-img {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        margin-bottom: 10px;
+    }
+
+    .sidebar-user-name {
+        color: #e0e0e0;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .sidebar-user-role {
+        display: inline-block;
+        background: rgba($primary, 0.2);
+        color: lighten($primary, 15%);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 2px 12px;
+        border-radius: 50px;
+    }
+}
+
+// Sidebar Menu Items
+.metismenu {
+    padding: 10px 0;
+
+    li {
+        display: block;
+        width: 100%;
+    }
+
+    a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0.625rem 1.5rem;
+        color: $sidebar-text;
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 400;
+        transition: all 0.3s ease;
+
+        &:hover {
+            color: $sidebar-text-active;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        &.active {
+            color: $sidebar-text-active;
+            background: rgba(255, 255, 255, 0.05);
+
+            // Accent bar on the right (RTL)
+            &::before {
+                content: '';
+                position: absolute;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background: $primary;
+                border-radius: 0 3px 3px 0;
+            }
+        }
+
+        svg,
+        i {
+            min-width: 1.5rem;
+            font-size: 1.1rem;
+            color: inherit;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        &:hover svg,
+        &.active svg,
+        &:hover i,
+        &.active i {
+            opacity: 1;
+        }
+    }
+
+    .menu-title {
+        padding: 12px 20px 6px !important;
+        letter-spacing: 0.05em;
+        pointer-events: none;
+        cursor: default;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: rgba(166, 176, 207, 0.5);
+        font-weight: 600;
+    }
+}
+
+// ======================================
+// MAIN CONTENT AREA
+// ======================================
+.main-content {
+    margin-right: $sidebar-width;
+    margin-left: 0;
+    overflow: hidden;
+    min-height: 100vh;
+    width: 100%;
+    transition: all 0.2s;
+    padding-top: $header-height;
+}
+
+.page-content {
+    padding: 20px 16px;
+}
+
+// Page title / breadcrumb bar
+.page-title-box {
+    padding-bottom: 16px;
+
+    h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: $text-primary;
+        text-transform: uppercase;
+        margin-bottom: 0;
+    }
+}
+
+// ======================================
+// COLLAPSED SIDEBAR STATE
+// ======================================
+body.vertical-collpsed {
+    .vertical-menu {
+        width: $collapsed-sidebar-width;
+
+        .navbar-brand-box {
+            .logo-text {
+                display: none;
+            }
+
+            .logo-sm {
+                display: block;
+                color: #fff;
+                font-size: 20px;
+                font-weight: 700;
+            }
+        }
+
+        .sidebar-user {
+            display: none;
+        }
+
+        .metismenu a span {
+            display: none;
+        }
+
+        .menu-title {
+            display: none;
+        }
+
+        .metismenu a {
+            justify-content: center;
+            padding: 14px;
+        }
+    }
+
+    .main-content {
+        margin-right: $collapsed-sidebar-width;
+    }
+
+    #page-topbar {
+        right: 0;
+    }
+}
+
+// ======================================
+// CARDS — Skote Style
+// ======================================
+.card {
+    border: none;
+    border-radius: 4px;
+    box-shadow: $shadow-card;
+    margin-bottom: 24px;
+    transition: box-shadow 0.2s;
+
+    &:hover {
+        box-shadow: $shadow-hover;
+    }
+
+    .card-header {
+        background: transparent;
+        border-bottom: 1px solid #eff2f7;
+        padding: 0.75rem 1.25rem;
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: $text-primary;
+            margin-bottom: 0;
+        }
+    }
+
+    .card-body {
+        padding: 1.25rem;
+    }
+}
+
+// Mini stat cards (Dashboard)
+.mini-stat-card {
+    border: none;
+    border-radius: 4px;
+    box-shadow: $shadow-card;
+
+    .mini-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &.bg-primary-soft {
+            background: rgba($primary, 0.15);
+            color: $primary;
+        }
+
+        &.bg-success-soft {
+            background: rgba($success, 0.15);
+            color: $success;
+        }
+
+        &.bg-warning-soft {
+            background: rgba($warning, 0.15);
+            color: $warning;
+        }
+
+        &.bg-danger-soft {
+            background: rgba($danger, 0.15);
+            color: $danger;
+        }
+
+        &.bg-info-soft {
+            background: rgba($info, 0.15);
+            color: $info;
+        }
+    }
+
+    .mini-stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: $text-primary;
+        line-height: 1.2;
+    }
+
+    .mini-stat-label {
+        font-size: 13px;
+        color: $text-muted;
+        font-weight: 500;
+    }
+
+    .mini-stat-desc {
+        font-size: 12px;
+        color: $text-muted;
+    }
+}
+
+// ======================================
+// TABLES — Clean Skote Style
+// ======================================
+.table {
+    color: $text-primary;
+    font-size: 13.5px;
+
+    thead {
+        th {
+            background: #f8f9fa;
+            color: $text-muted;
+            font-weight: 600;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid #eff2f7;
+            padding: 0.75rem;
+            white-space: nowrap;
+        }
+    }
+
+    tbody {
+        td {
+            padding: 0.75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #eff2f7;
+        }
+
+        tr:hover {
+            background-color: rgba($primary, 0.03);
+        }
+    }
+}
+
+// ======================================
+// BADGES — Soft Colors
+// ======================================
+$badge-colors: (
+    'primary': $primary,
+    'success': $success,
+    'warning': $warning,
+    'danger': $danger,
+    'info': $info
+);
+
+@each $name, $color in $badge-colors {
+    .badge-soft-#{$name} {
+        background: rgba($color, 0.18);
+        color: $color;
+        font-weight: 500;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 4px;
+    }
+}
+
+// ======================================
+// FORM CONTROLS
+// ======================================
+.form-control,
+.form-select {
+    border-radius: 4px;
+    border-color: #ced4da;
+    font-size: 13.5px;
+    color: $text-primary;
+
+    &:focus {
+        border-color: $primary;
+        box-shadow: 0 0 0 0.15rem rgba($primary, 0.1);
+    }
+
+    &::placeholder {
+        color: #adb5bd;
+    }
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: $text-primary;
+    margin-bottom: 4px;
+}
+
+// ======================================
+// BUTTONS — Skote Style
+// ======================================
+.btn {
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 0.45rem 1rem;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background-color: $primary;
+    border-color: $primary;
+
+    &:hover,
+    &:focus {
+        background-color: $primary-dark;
+        border-color: $primary-dark;
+        box-shadow: 0 0 0 0.15rem rgba($primary, 0.25);
+    }
+}
+
+.btn-success {
+    background-color: $success;
+    border-color: $success;
+
+    &:hover {
+        background-color: darken($success, 8%);
+        border-color: darken($success, 8%);
+    }
+}
+
+.btn-outline-primary {
+    color: $primary;
+    border-color: $primary;
+
+    &:hover {
+        background-color: $primary;
+        border-color: $primary;
+        color: #fff;
+    }
+}
+
+.btn-soft-primary {
+    background: rgba($primary, 0.15);
+    color: $primary;
+    border: none;
+
+    &:hover {
+        background: $primary;
+        color: #fff;
+    }
+}
+
+.btn-soft-success {
+    background: rgba($success, 0.15);
+    color: $success;
+    border: none;
+
+    &:hover {
+        background: $success;
+        color: #fff;
+    }
+}
+
+.btn-soft-danger {
+    background: rgba($danger, 0.15);
+    color: $danger;
+    border: none;
+
+    &:hover {
+        background: $danger;
+        color: #fff;
+    }
+}
+
+.btn-dashed {
+    border: 2px dashed #b0b8c5 !important;
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover,
+    &:focus {
+        border-color: $primary !important;
+        color: $primary !important;
+        background-color: rgba($primary, 0.08) !important;
+        cursor: pointer;
+    }
+}
+
+// ======================================
+// NAV / TABS — Skote Style
+// ======================================
+.nav-tabs {
+    border-bottom: 1px solid #eff2f7;
+
+    .nav-link {
+        color: $text-muted;
+        font-weight: 500;
+        font-size: 14px;
+        border: none;
+        padding: 0.6rem 1.25rem;
+        position: relative;
+
+        &:hover {
+            color: $primary;
+        }
+
+        &.active {
+            color: $primary;
+            background: transparent;
+            border: none;
+
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: $primary;
+            }
+        }
+    }
+}
+
+// ======================================
+// TOAST OVERRIDES
+// ======================================
+.Toastify__toast {
+    font-family: $font-family;
+    font-size: 13.5px;
+    border-radius: 4px;
+}
+
+// ======================================
+// CONNECTIVITY BANNER
+// ======================================
+.connectivity-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+    direction: rtl;
+
+    &.offline {
+        background: $warning;
+        color: #fff;
+    }
+
+    &.online {
+        background: $success;
+        color: #fff;
+    }
+
+    svg {
+        flex-shrink: 0;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+// ======================================
+// FOOTER
+// ======================================
+.footer {
+    bottom: 0;
+    padding: 20px calc(24px / 2);
+    position: absolute;
+    right: 0;
+    color: $text-muted;
+    left: 0;
+    height: 60px;
+    font-size: 13px;
+}
+
+// ======================================
+// SIDEBAR OVERLAY
+// ======================================
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+// ======================================
+// RESPONSIVE — TABLET (≤ 991px)
+// ======================================
+@media (max-width: 991.98px) {
+    .vertical-menu {
+        right: -$sidebar-width;
+        transition: right 0.3s ease;
+    }
+
+    body.sidebar-enable {
+        .vertical-menu {
+            right: 0;
+        }
+
+        .sidebar-overlay {
+            display: block;
+        }
+    }
+
+    .main-content {
+        margin-right: 0 !important;
+        width: 100% !important;
+    }
+
+    body.vertical-collpsed .main-content {
+        margin-right: 0;
+    }
+
+    .page-content {
+        padding: 12px 8px;
+    }
+
+    .footer {
+        position: relative;
+    }
+
+    .sidebar-user img {
+        width: 50px !important;
+        height: 50px !important;
+    }
+
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-dialog {
+        margin: 10px;
+    }
+}
+
+// Bottom Navigation Removed
+
+// ======================================
+// MOBILE CARD LIST
+// ======================================
+.mobile-data-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: $shadow-card;
+    border: none;
+    transition: box-shadow 0.2s;
+
+    &:active {
+        box-shadow: $shadow-hover;
+    }
+
+    .mdc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+    }
+
+    .mdc-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: $text-primary;
+    }
+
+    .mdc-subtitle {
+        font-size: 0.8rem;
+        color: $text-muted;
+    }
+
+    .mdc-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .mdc-field {
+        display: flex;
+        flex-direction: column;
+        min-width: 80px;
+
+        .mdc-label {
+            font-size: 0.7rem;
+            color: $text-muted;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .mdc-value {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: $text-primary;
+        }
+    }
+
+    .mdc-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #eff2f7;
+    }
+}
+
+// ======================================
+// PHONE STYLES (≤ 767px)
+// ======================================
+@media (max-width: 767.98px) {
+    .page-content {
+        padding: 12px 8px 24px 8px !important;
+    }
+
+    #page-topbar {
+        height: 52px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .main-content {
+        padding-top: 52px;
+    }
+
+    .vertical-menu {
+        margin-top: 0;
+        display: none !important;
+
+        .navbar-brand-box {
+            height: 52px;
+        }
+    }
+
+    body.sidebar-enable .vertical-menu {
+        display: block !important;
+        right: 0;
+    }
+
+    .card-body {
+        padding: 0.85rem;
+    }
+
+    h3 {
+        font-size: 1.05rem;
+    }
+
+    h4 {
+        font-size: 0.95rem;
+    }
+
+    h6 {
+        font-size: 0.82rem;
+    }
+
+    .modal-dialog {
+        margin: 0;
+        max-width: 100%;
+
+        .modal-content {
+            border-radius: 12px 12px 0 0;
+            min-height: 50vh;
+        }
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 14px;
+        border-radius: 6px;
+    }
+
+    .container-fluid {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .btn {
+        border-radius: 6px;
+    }
+
+    .btn-sm {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+    }
+
+    // Mini stat cards on mobile
+    .mini-stat-card {
+        .mini-stat-value {
+            font-size: 18px;
+        }
+
+        .mini-stat-icon {
+            width: 40px;
+            height: 40px;
+        }
+    }
+}

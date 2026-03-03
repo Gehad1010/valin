@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Simplified user data fetch
+    function getUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Check if user belongs to the company
+    function belongsToCompany(companyId) {
+      let user = getUser();
+      return user.companyId == companyId;
+    }
+
+    // Check if user is super admin
+    function isSuperAdmin() {
+      return getUser().role == 'super_admin';
+    }
+
+    // Lab helper
+    function getLabId() {
+      return getUser().labId;
+    }
+
+    // ⭐ GLOBAL BYPASS FOR SUPER ADMINS ⭐
+    // This allows complete data seeding and administrative control
+    match /{document=**} {
+      allow read, write: if request.auth != null && isSuperAdmin();
+    }
+
+    // Companies Collection
+    match /companies/{companyId} {
+      allow read: if request.auth != null; // Allow read for repair/setup
+      allow create: if request.auth != null; // Allow initial setup
+      allow update: if request.auth != null && (belongsToCompany(companyId) || isSuperAdmin());
+      
+      // Roles Sub-collection
+      match /roles/{roleId} {
+        allow read, write: if request.auth != null && (belongsToCompany(companyId) || isSuperAdmin());
+      }
+      
+      // Prizma Configs Sub-collection
+      match /prizma_configs/{configId} {
+        allow read: if request.auth != null && (belongsToCompany(companyId) || isSuperAdmin());
+        allow write: if request.auth != null && (belongsToCompany(companyId) || isSuperAdmin());
+      }
+
+      // ------------------------------------------------------------------------
+      // Fallback Rule (Extreme Caution)
+    }
+
+    // ------------------------------------------------------------------------
+    // Clinics Collection (Phase 1 Ecosystem Update)
+    // - Super Admins: Need full access to create/manage clinics.
+    // - Users assigned to a clinic (e.g., clinic role): Read their own clinic's data.
+    // ------------------------------------------------------------------------
+    match /clinics/{clinicId} {
+        // Super admins can create and delete
+        allow create, delete: if request.auth != null && isSuperAdmin();
+        
+        // Clinic users can update their own data, super admins can update any
+        allow update: if request.auth != null && (isSuperAdmin() || getUser().clinicId == clinicId);
+        
+        // Anyone authenticated can read clinics
+        allow read: if request.auth != null;
+    }
+
+    // ------------------------------------------------------------------------
+    // Clinic Patients (EMR)
+    // - Only users belonging to the clinic can access/modify their patients
+    // ------------------------------------------------------------------------
+    match /clinic_staff/{staffId} {
+        allow read, write: if request.auth != null && 
+          (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    match /clinic_patients/{patientId} {
+        allow read, write: if request.auth != null && 
+          (isSuperAdmin() || getUser().clinicId == resource.data.clinicId || getUser().clinicId == request.resource.data.clinicId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Clinic Exams (EMR Records)
+    // - Sandboxed to the clinicId
+    // ------------------------------------------------------------------------
+    match /clinic_exams/{examId} {
+        allow read, write: if request.auth != null && 
+          (isSuperAdmin() || getUser().clinicId == resource.data.clinicId || getUser().clinicId == request.resource.data.clinicId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Prizma Link (Clinic Referrals)
+    // - Clinics create referrals. 
+    // - Shop employees (any auth user) can read and update (mark as used).
+    // ------------------------------------------------------------------------
+    match /clinic_referrals/{referralId} {
+        allow create: if request.auth != null && (isSuperAdmin() || getUser().clinicId == request.resource.data.clinicId);
+        allow read, update: if request.auth != null;
+    }
+
+    // Branches
+    match /branches/{branchId} {
+      allow read: if request.auth != null; // Allow read for repair/setup
+      allow create: if request.auth != null; // Allow initial setup
+      allow update: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Products
+    match /products/{productId} {
+      allow read: if request.auth != null && belongsToCompany(resource.data.companyId);
+      allow create: if request.auth != null; // Allow initial setup
+      allow update: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      allow read: if request.auth != null && (
+        belongsToCompany(resource.data.companyId) || 
+        (getUser().role == 'lab' && resource.data.lab_details.labId == getLabId())
+      ) || (
+        // Public Access for Tracking Link (Query must match trackingToken)
+        resource.data.trackingToken != null
+      );
+      
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId));
+      
+      allow update: if request.auth != null && (
+        belongsToCompany(resource.data.companyId) ||
+        (getUser().role == 'lab' && resource.data.lab_details.labId == getLabId())
+      ) || (
+        // Allow public to submit a review (only modifying customerReview or images fields)
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerReview', 'images', 'updatedAt'])
+      );
+    }
+
+    // Customers
+    match /customers/{customerId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+    }
+
+    // Daily Closings
+    match /dailyClosings/{closingId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+
+    // Stock Audits
+    match /stockAudits/{auditId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+
+    // Expenses
+    match /expenses/{expenseId} {
+      allow read: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId) || getUser().clinicId == resource.data.clinicId);
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId) || getUser().clinicId == request.resource.data.clinicId);
+      allow update: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId) || getUser().clinicId == resource.data.clinicId);
+      allow delete: if request.auth != null && (belongsToCompany(resource.data.companyId) || getUser().clinicId == resource.data.clinicId);
+    }
+
+    // Affiliate Coupons
+    match /affiliate_coupons/{couponId} {
+      allow read: if request.auth != null && belongsToCompany(resource.data.companyId);
+      allow write: if request.auth != null && (belongsToCompany(resource.data.companyId) || isSuperAdmin());
+    }
+
+    // Lens Categories (product catalog)
+    match /lensCategories/{categoryId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && belongsToCompany(resource.data.companyId);
+      allow delete: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Counters (for ID generation)
+    match /counters/{counterId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Affiliates (public read for portal via trackingToken)
+    match /affiliates/{affiliateId} {
+      allow read: if true; // Public portal needs to read by token
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && belongsToCompany(resource.data.companyId);
+      allow delete: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Coupons
+    match /coupons/{couponId} {
+      allow read: if true; // Public portal needs to read coupons
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && belongsToCompany(resource.data.companyId);
+      allow delete: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Commissions (Prizma Link)
+    match /prizma_commissions/{commissionId} {
+      allow read: if request.auth != null && (
+        isSuperAdmin() || 
+        belongsToCompany(resource.data.companyId) || 
+        getUser().clinicId == resource.data.clinicId
+      );
+      // Anyone in the company can process an order that generates a commission
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId));
+      allow update: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId));
+    }
+
+    // Marketer Commissions (affiliate_commissions)
+    match /affiliate_commissions/{commissionId} {
+      allow read: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId));
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId));
+      allow update: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId));
+    }
+
+    // Legacy Commissions (if any left)
+    match /commissions/{commissionId} {
+      allow read, write: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource == null ? request.resource.data.companyId : resource.data.companyId));
+    }
+
+
+    // Users (Employees)
+    match /users/{userId} {
+      allow read: if request.auth != null && (
+        request.auth.uid == userId || 
+        belongsToCompany(resource.data.companyId) || 
+        isSuperAdmin() ||
+        (resource.data.clinicId != null && getUser().clinicId == resource.data.clinicId)
+      );
+      allow create: if request.auth != null && (
+        request.auth.uid == userId || 
+        isSuperAdmin() || 
+        belongsToCompany(request.resource.data.companyId) ||
+        (request.resource.data.clinicId != null && getUser().clinicId == request.resource.data.clinicId)
+      );
+      allow update: if request.auth != null && (
+        request.auth.uid == userId || 
+        belongsToCompany(resource.data.companyId) || 
+        isSuperAdmin() ||
+        (resource.data.clinicId != null && getUser().clinicId == resource.data.clinicId)
+      );
+      allow delete: if request.auth != null && (
+        belongsToCompany(resource.data.companyId) || 
+        isSuperAdmin() ||
+        (resource.data.clinicId != null && getUser().clinicId == resource.data.clinicId)
+      );
+    }
+
+    // Labs
+    match /labs/{labId} {
+      allow read: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId) || getLabId() == labId);
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId));
+      allow update: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId) || getLabId() == labId);
+      allow delete: if request.auth != null && belongsToCompany(resource.data.companyId);
+    }
+
+    // Lab Payments
+    match /labPayments/{paymentId} {
+      allow read: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource.data.companyId) || getLabId() == resource.data.labId);
+      allow create: if request.auth != null && (isSuperAdmin() || belongsToCompany(request.resource.data.companyId));
+    }
+
+    // Lab Ledger
+    match /labLedger/{ledgerId} {
+      allow read, write: if request.auth != null && (isSuperAdmin() || belongsToCompany(resource == null ? request.resource.data.companyId : resource.data.companyId));
+    }
+
+    // Clinic Appointments
+    match /appointments/{appointmentId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Clinic Equipment
+    match /clinic_equipment/{equipmentId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Clinic Maintenance Logs
+    match /clinic_maintenance_logs/{logId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Clinic Daily Closings
+    match /clinic_daily_closings/{closingId} {
+      allow read, create: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Clinic Roles (Nested under clinic)
+    match /clinics/{clinicId}/roles/{roleId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == clinicId);
+    }
+
+    // Clinic Referrals
+    match /clinic_referrals/{referralId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || belongsToCompany((resource == null ? request.resource.data.companyId : resource.data.companyId)) || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Clinic Marketing Logs
+    match /clinic_marketing_logs/{logId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || getUser().clinicId == (resource == null ? request.resource.data.clinicId : resource.data.clinicId));
+    }
+
+    // Shop Marketing Logs
+    match /shop_marketing_logs/{logId} {
+      allow read, write: if request.auth != null && 
+        (isSuperAdmin() || belongsToCompany((resource == null ? request.resource.data.companyId : resource.data.companyId)));
+    }
+  }
+}
